@@ -542,6 +542,138 @@
     {
       "type": "org.hibernate.collection.spi.AbstractPersistentCollection",
       "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Map$Entry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.HashMap$Node",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedHashMap$Entry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.TreeMap$Entry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.AbstractMap$SimpleEntry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.AbstractMap$SimpleImmutableEntry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.KeyValueHolder",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet$UnmodifiableEntry",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableSet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableSortedMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$EmptySet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$SingletonMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$SetN",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$Set12",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$SubList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ArrayList$SubList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.AbstractMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.AbstractSet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Optional",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Number",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Double",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Character",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.CharSequence",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Iterable",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.HashMap$KeySet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.HashMap$Values",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.HashMap$EntrySet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedHashMap$LinkedKeySet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedHashMap$LinkedValues",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedHashMap$LinkedEntrySet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.TreeMap$KeySet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.TreeMap$Values",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.TreeMap$EntrySet",
+      "allPublicMethods": true
     }
   ],
   "resources": [
