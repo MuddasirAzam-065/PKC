@@ -1,0 +1,10 @@
+# Render Blueprint: one free web service built from the Dockerfile
+services:
+  - type: web
+    name: pkc
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: PCC_ADMIN_PASSWORD
+        sync: false   # Render asks for the value when the service is created

@@ -32,6 +32,10 @@ public class MainApp {
     @Value("${pcc.open-browser:true}")
     private boolean openBrowser;
 
+    /** Password for the admin account when it is first created (set PCC_ADMIN_PASSWORD on a server). */
+    @Value("${pcc.admin-password:admin123}")
+    private String adminPassword;
+
     public static void main(String[] args) {
         SpringApplication app = new SpringApplication(MainApp.class);
         app.setHeadless(false); // needed to open the browser
@@ -50,7 +54,7 @@ public class MainApp {
         return args -> {
             allowAdminRole(jdbc);
             dataManager.createDemoAccountsIfEmpty();
-            dataManager.createAdminIfMissing();
+            dataManager.createAdminIfMissing(adminPassword);
             dataManager.createDemoCasesIfEmpty();
         };
     }

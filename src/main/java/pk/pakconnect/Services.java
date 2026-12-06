@@ -317,7 +317,7 @@ class DataManager {
     }
 
     /** The admin account (admin@pakconnect.pk, password admin123), if there is none yet. */
-    public void createAdminIfMissing() {
+    public void createAdminIfMissing(String password) {
         if (users.countAdmins() > 0) {
             return;
         }
@@ -326,9 +326,9 @@ class DataManager {
             LOG.warn("No admin was created: the email {} is used by another account.", email);
             return;
         }
-        users.save(new Admin(nextId("A-", users::existsById), "Site Admin", email, "admin123",
+        users.save(new Admin(nextId("A-", users::existsById), "Site Admin", email, password,
                 "03000000000", "Islamabad"));
-        LOG.info("Created the admin account {} (password admin123)", email);
+        LOG.info("Created the admin account {}", email);
     }
 
     // ---- lawyers
