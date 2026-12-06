@@ -1,0 +1,39 @@
+# Builds the stand-alone app (no Java needed) for Windows and Linux.
+# Run it from GitHub: Actions -> "Build app files" -> Run workflow.
+# The finished files are under the run's "Artifacts".
+name: Build app files
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm-community'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: 'maven'
+
+      - name: Build the app file
+        shell: bash
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -Pnative -DskipTests native:compile
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PakConstituentConnect-${{ runner.os }}
+          path: |
+            target/PakConstituentConnect
+            target/PakConstituentConnect.exe
+            target/*.dll
+          if-no-files-found: error
