@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Client Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div class="pagehead">
+        <div>
+            <h1 th:text="${client.dashboardTitle}">Welcome, Demo Client</h1>
+            <p th:text="'Client ID ' + ${client.userId} + '  |  ' + ${client.city} + '  |  ' + ${issueCount}
+                       + ' issue(s)  |  ' + ${requestCount} + ' request(s)'">Client ID C-1001</p>
+        </div>
+    </div>
+
+    <nav class="tabs">
+        <a th:href="@{/client(tab='new')}" th:classappend="${tab == 'new'} ? 'active'">New Issue</a>
+        <a th:href="@{/client(tab='issues')}" th:classappend="${tab == 'issues'} ? 'active'">My Issues</a>
+        <a th:href="@{/client(tab='lawyers')}" th:classappend="${tab == 'lawyers'} ? 'active'">Find a Lawyer</a>
+        <a th:href="@{/client(tab='requests')}" th:classappend="${tab == 'requests'} ? 'active'">My Requests</a>
+        <a th:href="@{/client(tab='profile')}" th:classappend="${tab == 'profile'} ? 'active'">Profile &amp; Password</a>
+    </nav>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <!-- ===== New Issue ===== -->
+    <th:block th:if="${tab == 'new'}">
+        <section class="card">
+            <h2>Describe your problem</h2>
+            <form method="post" th:action="@{/client/issues}">
+                <label>Title <input type="text" name="title" th:value="${title}" maxlength="100"
+                                    placeholder="e.g. Brother arrested"></label>
+                <label>What happened? (who, what, where, when)
+                    <textarea name="description" rows="6" th:text="${description}"
+                              placeholder="Write in plain words, for example: The police arrested my brother and won't tell us why."></textarea>
+                </label>
+                <button class="btn">Check and Save</button>
+                <a class="btn light" th:href="@{/client(tab='new')}">Clear</a>
+            </form>
+        </section>
+        <th:block th:if="${result != null}">
+            <section th:replace="~{fragments :: result(${result})}"></section>
+            <p>
+                <a class="btn gold" th:if="${result.savedIssue != null}"
+                   th:href="@{/client(tab='lawyers',spec=${result.mainSpecialization.name()},issue=${result.savedIssue.issueId})}"
+                   th:text="'Find a ' + ${result.mainSpecialization.displayName} + ' lawyer for this'">Find a lawyer</a>
+                <a class="btn gold" th:if="${result.savedIssue == null}"
+                   th:href="@{/client(tab='lawyers',spec='CONSTITUTIONAL')}">Find a constitutional lawyer</a>
+            </p>
+        </th:block>
+    </th:block>
+
+    <!-- ===== My Issues ===== -->
+    <th:block th:if="${tab == 'issues'}">
+        <section class="card">
+            <h2>Submitted issues</h2>
+            <p class="muted" th:if="${issues.isEmpty()}">You have not saved any issues yet. Use the New Issue tab.</p>
+            <table class="list" th:unless="${issues.isEmpty()}">
+                <tr><th>Issue ID</th><th>Title</th><th>Submitted</th><th>Matched Articles</th><th>Status</th></tr>
+                <tr th:each="i : ${issues}" th:classappend="${selectedIssue != null and selectedIssue.issueId == i.issueId} ? 'selected'">
+                    <td><a th:href="@{/client(tab='issues',sel=${i.issueId})}" th:text="${i.issueId}">ISS-1001</a></td>
+                    <td><a th:href="@{/client(tab='issues',sel=${i.issueId})}" th:text="${i.title}">Title</a></td>
+                    <td th:text="${#temporals.format(i.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                    <td th:text="${i.matchedArticleNumbers.isEmpty()} ? '-' : ${#strings.listJoin(i.matchedArticleNumbers, ', ')}">Article 9</td>
+                    <td><span class="tag" th:classappend="'st-' + ${i.status.name()}" th:text="${i.status.displayName}">Open</span></td>
+                </tr>
+            </table>
+        </section>
+        <section class="card" th:if="${selectedIssue != null}">
+            <h2 th:text="${selectedIssue.issueId} + ' - ' + ${selectedIssue.title}">ISS-1001</h2>
+            <p class="muted">Submitted <span th:text="${#temporals.format(selectedIssue.createdAt, 'dd MMM yyyy, hh:mm a')}"></span>
+                &middot; <span class="tag" th:classappend="'st-' + ${selectedIssue.status.name()}" th:text="${selectedIssue.status.displayName}">Open</span></p>
+            <h2>Description</h2>
+            <p th:text="${selectedIssue.description}">Description</p>
+            <h2>Articles that may apply</h2>
+            <p class="muted" th:if="${issueArticles.isEmpty()}">No specific article matched.</p>
+            <ul>
+                <li th:each="a : ${issueArticles}"><a th:href="@{/constitution(article=${a.articleNumber})}">
+                    <b th:text="${a.articleNumber}">Article 9</b> - <span th:text="${a.title}">Title</span></a></li>
+            </ul>
+            <h2>What you can do</h2>
+            <ol class="steps"><li th:each="s : ${selectedIssue.suggestedNextSteps}" th:text="${s}">Step</li></ol>
+            <th:block th:if="${selectedIssue.status.name() != 'CLOSED'}">
+                <a class="btn gold" th:href="@{/client(tab='lawyers',spec=${issueSpecialization.name()},issue=${selectedIssue.issueId})}">Find a Lawyer</a>
+                <form class="inline" method="post" th:action="@{/client/issues/{id}/close(id=${selectedIssue.issueId})}"
+                      onsubmit="return confirm('Mark this issue as closed?')">
+                    <button class="btn red">Mark as Closed</button>
+                </form>
+            </th:block>
+        </section>
+    </th:block>
+
+    <!-- ===== Find a Lawyer ===== -->
+    <th:block th:if="${tab == 'lawyers'}">
+        <section class="card">
+            <h2>Find a lawyer</h2>
+            <p class="muted" th:if="${linkedIssue != null}"
+               th:text="'Requests you send now will be linked to issue ' + ${linkedIssue.issueId} + ' (' + ${linkedIssue.title} + ').'"></p>
+            <form method="get" th:action="@{/client}">
+                <input type="hidden" name="tab" value="lawyers">
+                <input type="hidden" name="filtered" value="1">
+                <input type="hidden" name="issue" th:value="${linkedIssue != null} ? ${linkedIssue.issueId} : ''">
+                <div class="row">
+                    <label>Specialization
+                        <select name="spec">
+                            <option value="">All specializations</option>
+                            <option th:each="s : ${specializations}" th:value="${s.name()}" th:text="${s.displayName}"
+                                    th:selected="${s.name() == spec}">Criminal Law</option>
+                        </select>
+                    </label>
+                    <label>City
+                        <select name="city">
+                            <option value="">All cities</option>
+                            <option th:each="c : ${lawyerCities}" th:value="${c}" th:text="${c}" th:selected="${c == city}">Lahore</option>
+                        </select>
+                    </label>
+                </div>
+                <label class="check"><input type="checkbox" name="available" value="1" th:checked="${availableOnly}"> Available only</label>
+                <br><button class="btn small">Search</button>
+                <a class="btn small light" th:href="@{/client(tab='lawyers')}">Reset Filters</a>
+            </form>
+        </section>
+
+        <!-- a lawyer's profile with the full case record -->
+        <section class="card" th:if="${profileLawyer != null}" th:with="pl=${profileLawyer}">
+            <h2 th:text="'Adv. ' + ${pl.name}">Adv. Name</h2>
+            <p class="muted" th:text="${pl.specialization.displayName} + '  |  ' + ${pl.experienceYears} + ' years experience  |  '
+                                     + ${pl.city} + '  |  Bar Council ID ' + ${pl.barCouncilId}">Criminal Law</p>
+            <div th:replace="~{fragments :: casestats(${profileStats})}"></div>
+            <h2>Completed cases</h2>
+            <p class="muted" th:if="${profileCases.isEmpty()}">This lawyer has not added any cases yet.</p>
+            <div th:replace="~{fragments :: caselist(${profileCases}, false)}"></div>
+            <p>
+                <a class="btn" th:if="${pl.available}"
+                   th:href="@{/client(tab='lawyers',spec=${spec},city=${city},filtered=1,available=${availableOnly} ? '1' : '0',
+                            issue=${linkedIssue != null} ? ${linkedIssue.issueId} : '',lawyer=${pl.userId})}">Send Request</a>
+                <span class="muted" th:unless="${pl.available}">This lawyer is not taking new clients right now.</span>
+                <a class="btn light" th:href="@{/client(tab='lawyers',spec=${spec},city=${city},filtered=1,
+                        available=${availableOnly} ? '1' : '0',issue=${linkedIssue != null} ? ${linkedIssue.issueId} : '')}">Close</a>
+            </p>
+        </section>
+
+        <section class="card" th:if="${chosenLawyer != null}">
+            <h2 th:text="'Request a consultation with Adv. ' + ${chosenLawyer.name}">Request</h2>
+            <p class="muted" th:text="${chosenLawyer.specialization.displayName} + ', ' + ${chosenLawyer.experienceYears}
+                                     + ' years experience, ' + ${chosenLawyer.city}">Criminal Law</p>
+            <form method="post" th:action="@{/client/requests}">
+                <input type="hidden" name="lawyerId" th:value="${chosenLawyer.userId}">
+                <label>Related issue
+                    <select name="issueId">
+                        <option value="">General enquiry (no linked issue)</option>
+                        <option th:each="i : ${openIssues}" th:value="${i.issueId}" th:text="${i}"
+                                th:selected="${linkedIssue != null and linkedIssue.issueId == i.issueId}">ISS-1001</option>
+                    </select>
+                </label>
+                <label>Your message <textarea name="message" rows="7" th:text="${requestMessage}"></textarea></label>
+                <p class="muted">Your phone and email are shared with the lawyer only if they accept.</p>
+                <button class="btn">Send Request</button>
+                <a class="btn light" th:href="@{/client(tab='lawyers',spec=${spec},city=${city},filtered=1,
+                        available=${availableOnly} ? '1' : '0',issue=${linkedIssue != null} ? ${linkedIssue.issueId} : '')}">Cancel</a>
+            </form>
+        </section>
+
+        <p class="muted" th:text="${lawyers.size()} + ' lawyer(s) found.' + (${lawyers.isEmpty()}
+              ? ' Try another city or specialization, or untick Available only.' : '')">2 lawyer(s) found.</p>
+        <table class="list" th:unless="${lawyers.isEmpty()}">
+            <tr><th>Name</th><th>Specialization</th><th>Experience</th><th>City</th><th>Case record</th><th>Status</th><th></th></tr>
+            <tr th:each="l : ${lawyers}" th:classappend="${chosenLawyer != null and chosenLawyer.userId == l.userId} ? 'selected'">
+                <td th:text="'Adv. ' + ${l.name}">Adv. Name</td>
+                <td th:text="${l.specialization.displayName}">Criminal Law</td>
+                <td th:text="${l.experienceYears} + ' yrs'">9 yrs</td>
+                <td th:text="${l.city}">Lahore</td>
+                <td th:text="${caseStats[l.userId] != null} ? ${caseStats[l.userId].summary} : ''">3 cases, 2 won</td>
+                <td><span class="tag" th:classappend="${l.available} ? 'st-ACCEPTED' : 'st-DECLINED'"
+                          th:text="${l.available} ? 'Available' : 'Not available'">Available</span></td>
+                <td><a class="btn small light"
+                       th:href="@{/client(tab='lawyers',spec=${spec},city=${city},filtered=1,available=${availableOnly} ? '1' : '0',
+                                issue=${linkedIssue != null} ? ${linkedIssue.issueId} : '',profile=${l.userId})}">View Cases</a>
+                    <a class="btn small" th:if="${l.available}"
+                       th:href="@{/client(tab='lawyers',spec=${spec},city=${city},filtered=1,available=${availableOnly} ? '1' : '0',
+                                issue=${linkedIssue != null} ? ${linkedIssue.issueId} : '',lawyer=${l.userId})}">Send Request</a></td>
+            </tr>
+        </table>
+    </th:block>
+
+    <!-- ===== My Requests ===== -->
+    <th:block th:if="${tab == 'requests'}">
+        <section class="card">
+            <h2>Consultation requests</h2>
+            <p class="muted" th:if="${requests.isEmpty()}">No requests yet. Use the Find a Lawyer tab to contact a lawyer.</p>
+            <table class="list" th:unless="${requests.isEmpty()}">
+                <tr><th>Request ID</th><th>Lawyer</th><th>Specialization</th><th>Related Issue</th><th>Status</th><th>Sent On</th></tr>
+                <tr th:each="r : ${requests}" th:classappend="${selectedRequest != null and selectedRequest.requestId == r.requestId} ? 'selected'">
+                    <td><a th:href="@{/client(tab='requests',sel=${r.requestId})}" th:text="${r.requestId}">REQ-1001</a></td>
+                    <td th:text="'Adv. ' + ${r.lawyer.name}">Adv. Name</td>
+                    <td th:text="${r.lawyer.specialization.displayName}">Criminal Law</td>
+                    <td th:text="${r.issueId != null} ? ${r.issueId} : 'General'">ISS-1001</td>
+                    <td><span class="tag" th:classappend="'st-' + ${r.status.name()}" th:text="${r.status.displayName}">Pending</span></td>
+                    <td th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                </tr>
+            </table>
+        </section>
+        <section class="card" th:if="${selectedRequest != null}" th:with="r=${selectedRequest}">
+            <h2 th:text="${r.requestId} + ' to Adv. ' + ${r.lawyer.name}">REQ-1001</h2>
+            <p class="muted"><span class="tag" th:classappend="'st-' + ${r.status.name()}" th:text="${r.status.displayName}">Pending</span>
+                Sent <span th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy, hh:mm a')}"></span>
+                &middot; About: <span th:text="${r.issue != null} ? ${r.issue} : 'General enquiry'"></span></p>
+            <h2>Your message</h2>
+            <p style="white-space: pre-line" th:text="${r.message}">Message</p>
+            <th:block th:if="${r.status.name() != 'PENDING'}">
+                <h2>Lawyer's response</h2>
+                <p style="white-space: pre-line" th:text="${#strings.isEmpty(r.lawyerResponse)} ? '(no message)' : ${r.lawyerResponse}">Response</p>
+            </th:block>
+            <th:block th:if="${r.status.name() == 'ACCEPTED'}">
+                <h2>Lawyer contact details</h2>
+                <table class="details">
+                    <tr><td>Phone</td><td><b th:text="${r.lawyer.phone}">0300</b></td></tr>
+                    <tr><td>Email</td><td><b th:text="${r.lawyer.email}">email</b></td></tr>
+                </table>
+            </th:block>
+            <p class="muted" th:if="${r.status.name() == 'PENDING'}">Waiting for the lawyer to reply.</p>
+        </section>
+    </th:block>
+
+    <!-- ===== My Profile ===== -->
+    <th:block th:if="${tab == 'profile'}"><div th:replace="~{fragments :: profile('/client')}"></div></th:block>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

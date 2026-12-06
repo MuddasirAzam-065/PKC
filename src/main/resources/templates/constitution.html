@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Constitution Lookup')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>Quick Constitution Lookup</h1>
+    <p class="muted">Every article of the Constitution of Pakistan, 1973 (as amended up to the 27th Amendment, 2025), explained in simple words. No login needed.</p>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <section class="card">
+        <h2>Check a problem</h2>
+        <form method="post" th:action="@{/constitution/check}">
+            <label>What happened? Write it in your own words.
+                <textarea name="text" rows="4" th:text="${checkText}"
+                          placeholder="e.g. The police arrested my brother yesterday and won't tell us why."></textarea>
+            </label>
+            <button class="btn">Check</button>
+            <span class="muted">This is not saved. Log in as a client to save issues and contact a lawyer.</span>
+        </form>
+    </section>
+    <th:block th:if="${result != null}"><section th:replace="~{fragments :: result(${result})}"></section></th:block>
+
+    <div class="split">
+        <div>
+            <form method="get" th:action="@{/constitution}">
+                <label>Search by number (25A) or word (arrest, property)
+                    <input type="search" name="q" th:value="${q}">
+                </label>
+                <button class="btn small">Search</button>
+                <a class="btn small light" th:href="@{/constitution}">Show all</a>
+            </form>
+            <p class="muted" th:text="${articles.size()} + ' of ' + ${total} + ' articles'">328 of 328 articles</p>
+            <div class="alist">
+                <a th:each="a : ${articles}" th:href="@{/constitution(q=${q},article=${a.articleNumber})}"
+                   th:classappend="${selected != null and selected.articleNumber == a.articleNumber} ? 'selected'">
+                    <b th:text="${a.articleNumber}">Article 9</b><br>
+                    <small th:text="${a.title}">Security of person</small>
+                </a>
+            </div>
+        </div>
+        <div>
+            <section class="card" th:if="${selected == null}">
+                <h2>Pick an article</h2>
+                <p class="muted">Choose an article from the list to read it in simple words, with the steps you can take.</p>
+            </section>
+            <section class="card" th:if="${selected != null}">
+                <h1 th:text="${selected.articleNumber} + ': ' + ${selected.title}">Article 9: Security of person</h1>
+                <p class="muted" th:text="${selected.part}">Part II</p>
+                <h2>In simple words</h2>
+                <p th:text="${selected.summary}">Summary</p>
+                <h2>What you can do</h2>
+                <ol class="steps"><li th:each="s : ${selected.nextSteps}" th:text="${s}">Step</li></ol>
+                <p>Type of lawyer: <span class="tag big" th:text="${selected.category.displayName}">Criminal Law</span></p>
+                <h2>Text of the Constitution</h2>
+                <div class="official"><p th:each="line : ${selected.officialParagraphs}" th:text="${line}">Text</p></div>
+            </section>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

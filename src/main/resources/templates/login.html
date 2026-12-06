@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${role.displayName} + ' Login')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="auth">
+    <h1 th:text="${role.displayName} + ' Portal'">Client Portal</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <section class="card">
+        <h2>Log in to your account</h2>
+        <form method="post" th:action="@{/login}">
+            <input type="hidden" name="role" th:value="${role.name().toLowerCase()}">
+            <label>Email <input type="email" name="email" th:value="${email}" autocomplete="username" required autofocus></label>
+            <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+            <button class="btn">Log In</button>
+        </form>
+        <p th:if="${role.name() != 'ADMIN'}"><a th:href="@{/forgot-password(role=${role.name().toLowerCase()})}">Forgot password?</a></p>
+        <p class="muted" th:if="${role.name() == 'CLIENT'}">Demo account: client@demo.pk, password demo123</p>
+        <p class="muted" th:if="${role.name() == 'LAWYER'}">Demo accounts: lawyer1@demo.pk to lawyer10@demo.pk, password demo123</p>
+        <p th:if="${role.name() != 'ADMIN'}">No account yet?
+            <a th:href="@{/register(role=${role.name().toLowerCase()})}" th:text="'Register as a ' + ${role.displayName.toLowerCase()}">Register</a>
+        </p>
+    </section>
+    <p class="muted">
+        <a th:if="${role.name() == 'CLIENT'}" th:href="@{/login(role='lawyer')}">Are you a lawyer? Go to the Lawyer Portal</a>
+        <a th:if="${role.name() == 'LAWYER'}" th:href="@{/login(role='client')}">Looking for legal help? Go to the Client Portal</a>
+        <a th:if="${role.name() == 'ADMIN'}" th:href="@{/}">Back to the front page</a>
+    </p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

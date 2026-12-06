@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!-- Pieces shared by all pages. Used with th:replace="~{fragments :: name}". -->
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Pak Constituent Connect'">Pak Constituent Connect</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- top bar with the menu -->
+<header th:fragment="header" class="topbar">
+    <div class="bar">
+        <a class="brand" th:href="@{/}"><span class="logo">&#9878;</span> Pak Constituent Connect</a>
+        <nav>
+            <a th:href="@{/constitution}">Constitution Lookup</a>
+            <th:block th:if="${currentUser == null}">
+                <a th:href="@{/login(role='client')}">Client Portal</a>
+                <a th:href="@{/login(role='lawyer')}">Lawyer Portal</a>
+            </th:block>
+            <th:block th:if="${currentUser != null}">
+                <a th:href="${currentUser.role.name() == 'ADMIN'} ? @{/admin} : (${currentUser.role.name() == 'LAWYER'} ? @{/lawyer} : @{/client})"
+                   th:text="${currentUser.role.name() == 'ADMIN'} ? 'Admin Panel' : 'My Dashboard'">My Dashboard</a>
+                <form th:action="@{/logout}" method="post" class="inline" onsubmit="return confirm('Log out?')">
+                    <button class="navbtn">Log Out</button>
+                </form>
+            </th:block>
+        </nav>
+    </div>
+</header>
+
+<!-- success and error messages -->
+<div th:fragment="messages">
+    <div class="flash" th:if="${message}" th:text="${message}">Saved.</div>
+    <div class="alert" th:if="${error}" th:text="${error}">Please check your input.</div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    Pak Constituent Connect &middot; Constitution of Pakistan, 1973
+    <!-- success messages fade away after 5 seconds; error messages stay -->
+    <script>
+        setTimeout(function () {
+            document.querySelectorAll('.flash').forEach(function (m) {
+                m.classList.add('hide');
+                setTimeout(function () { m.remove(); }, 700);
+            });
+        }, 5000);
+    </script>
+</footer>
+
+<!-- result of checking a problem: matched articles, next steps, type of lawyer -->
+<section th:fragment="result(result)" class="card result">
+    <!-- a general question such as "What are my rights?" -->
+    <th:block th:if="${result.general}">
+        <h2>Your Fundamental Rights</h2>
+        <p>The Constitution gives every citizen the Fundamental Rights in Articles 8 to 28. Under Article 8 a law that
+            takes these rights away is void. If the government or the police break one of them, you can go to the
+            High Court under Article 199.</p>
+        <ul class="rights">
+            <li th:each="a : ${result.rights}">
+                <a th:href="@{/constitution(article=${a.articleNumber})}"><b th:text="${a.articleNumber}">Article 9</b>
+                    <span th:text="${a.title}">Security of person</span></a>
+            </li>
+        </ul>
+        <p>For advice about your own situation, write what happened in a few sentences, for example:
+            <i>"The police arrested my brother yesterday and won't tell us why."</i></p>
+    </th:block>
+
+    <!-- nothing matched -->
+    <th:block th:if="${!result.general and result.results.isEmpty()}">
+        <h2>Please tell a bit more</h2>
+        <p>No article could be linked to this yet. A few more details usually fix that:</p>
+        <ul>
+            <li><b>What happened?</b> For example arrested, beaten, robbed, fired, evicted, refused admission.</li>
+            <li><b>Who did it?</b> Police, a government office, your employer, a landlord, a family member or a stranger.</li>
+            <li><b>When and where</b> did it happen?</li>
+            <li><b>What do you want?</b> Get someone released, get paid, get property back, stop harassment.</li>
+        </ul>
+    </th:block>
+
+    <!-- matched articles -->
+    <th:block th:if="${result.specific}">
+        <div class="flash" th:if="${result.savedIssue != null}">
+            Saved as <b th:text="${result.savedIssue.issueId}">ISS-1001</b>. You can find it under My Issues.
+        </div>
+        <h2>Articles that may apply</h2>
+        <div class="match" th:each="m : ${result.results}">
+            <a th:href="@{/constitution(article=${m.article.articleNumber})}">
+                <b th:text="${m.article.articleNumber} + ': ' + ${m.article.title}">Article 9: Security of person</b></a>
+            <span class="tag" th:text="${m.strengthLabel}">Strong match</span>
+            <p th:text="${m.article.summary}">Summary</p>
+        </div>
+        <h2>What you can do now</h2>
+        <ol class="steps">
+            <li th:each="s : ${result.steps}" th:text="${s}">Step</li>
+        </ol>
+        <h2>Type of lawyer to look for</h2>
+        <p><span class="tag big" th:each="s : ${result.specializations}" th:text="${s.displayName}">Criminal Law</span></p>
+
+        <!-- available lawyers of those areas of law -->
+        <h2>Available lawyers</h2>
+        <p class="muted" th:if="${result.lawyers.isEmpty()}">No lawyer of this type is available right now.
+            <a th:if="${currentUser != null and currentUser.role.name() == 'CLIENT'}" th:href="@{/client(tab='lawyers',filtered=1)}">See all lawyers</a></p>
+        <table class="list" th:unless="${result.lawyers.isEmpty()}">
+            <tr><th>Lawyer</th><th>Area of law</th><th>City</th><th>Experience</th><th>Case record</th><th></th></tr>
+            <tr th:each="l : ${result.lawyers}">
+                <td><b th:text="'Adv. ' + ${l.name}">Adv. Name</b></td>
+                <td th:text="${l.specialization.displayName}">Criminal Law</td>
+                <td th:text="${l.city}">Lahore</td>
+                <td th:text="${l.experienceYears} + ' years'">10 years</td>
+                <td th:text="${result.caseStats[l.userId] != null} ? ${result.caseStats[l.userId].summary} : ''">3 cases, 2 won</td>
+                <td>
+                    <a class="btn small light" th:if="${currentUser != null and currentUser.role.name() == 'CLIENT'}"
+                       th:href="@{/client(tab='lawyers',profile=${l.userId})}">View Cases</a>
+                    <a class="btn small" th:if="${currentUser != null and currentUser.role.name() == 'CLIENT'}"
+                       th:href="${result.savedIssue != null} ? @{/client(tab='lawyers',lawyer=${l.userId},issue=${result.savedIssue.issueId})} : @{/client(tab='lawyers',lawyer=${l.userId})}">Request Consultation</a>
+                    <a class="btn small light" th:if="${currentUser == null}" th:href="@{/login(role='client')}">Log in to contact</a>
+                </td>
+            </tr>
+        </table>
+    </th:block>
+</section>
+
+<!-- totals of a lawyer's case record -->
+<div th:fragment="casestats(stats)" class="stats">
+    <div class="stat"><b th:text="${stats.total}">0</b>Cases completed</div>
+    <div class="stat"><b th:text="${stats.won}">0</b>Won</div>
+    <div class="stat"><b th:text="${stats.lost}">0</b>Lost</div>
+    <div class="stat"><b th:text="${stats.settled}">0</b>Settled</div>
+    <div class="stat"><b th:text="${stats.other}">0</b>Dismissed / withdrawn / other</div>
+    <div class="stat"><b th:text="${stats.winPercent} + '%'">0%</b>Success rate</div>
+</div>
+
+<!-- every detail of each case; editable = true shows Edit and Delete (lawyer's own record) -->
+<div th:fragment="caselist(cases, editable)">
+    <div class="casebox" th:each="c : ${cases}">
+        <div class="casehead">
+            <b th:text="${c.title}">Case title</b>
+            <span class="tag" th:classappend="'res-' + ${c.result.name()}" th:text="${c.result.displayName}">Won</span>
+        </div>
+        <table class="details">
+            <tr><td>Type of case</td><td th:text="${c.caseType.displayName}">Criminal Law</td></tr>
+            <tr><td>Court</td><td th:text="${c.courtName} + ', ' + ${c.city}">Court, City</td></tr>
+            <tr><td>Year decided</td><td th:text="${c.yearDecided}">2024</td></tr>
+            <tr th:unless="${#strings.isEmpty(c.caseNumber)}"><td>Case number</td><td th:text="${c.caseNumber}">W.P. 1/2024</td></tr>
+            <tr><td>Represented</td><td th:text="${c.side.displayName}">Petitioner</td></tr>
+        </table>
+        <p style="white-space: pre-line" th:text="${c.description}">Details</p>
+        <p class="muted" th:text="'Case ID ' + ${c.caseId}">CASE-1001</p>
+        <th:block th:if="${editable}">
+            <a class="btn small light" th:href="@{/lawyer(tab='cases',edit=${c.caseId})}">Edit</a>
+            <form class="inline" method="post" th:action="@{/lawyer/cases/{id}/delete(id=${c.caseId})}"
+                  onsubmit="return confirm('Delete this case from your record?')">
+                <button class="btn small red">Delete</button>
+            </form>
+        </th:block>
+    </div>
+</div>
+
+<!-- profile details and forms, used by both dashboards; base is "/client" or "/lawyer" -->
+<div th:fragment="profile(base)" class="grid2">
+    <section class="card">
+        <h2>Profile details</h2>
+        <table class="details">
+            <tr th:each="e : ${currentUser.profileDetails}">
+                <td th:text="${e.key}">Name</td>
+                <td><b th:text="${e.value}">Value</b></td>
+            </tr>
+        </table>
+    </section>
+    <div>
+        <section class="card">
+            <h2>Update contact details</h2>
+            <form method="post" th:action="@{__${base}__/profile}">
+                <label>Mobile phone <input type="text" name="phone" th:value="${currentUser.phone}" required></label>
+                <label>City <input type="text" name="city" list="city-list" th:value="${currentUser.city}" required></label>
+                <datalist id="city-list"><option th:each="c : ${cities}" th:value="${c}"></option></datalist>
+                <button class="btn">Save Contact Details</button>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Change password</h2>
+            <form method="post" th:action="@{__${base}__/password}">
+                <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+                <label>New password <input type="password" name="password" autocomplete="new-password" required></label>
+                <label>Confirm new password <input type="password" name="confirm" autocomplete="new-password" required></label>
+                <button class="btn grey">Change Password</button>
+            </form>
+        </section>
+    </div>
+</div>
+</body>
+</html>

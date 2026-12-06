@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin Panel')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div class="pagehead">
+        <div>
+            <h1 th:text="${currentUser.dashboardTitle}">Admin Panel</h1>
+            <p th:text="'Logged in as ' + ${currentUser.name} + '  |  ' + ${currentUser.email}">Logged in as Site Admin</p>
+        </div>
+    </div>
+
+    <nav class="tabs">
+        <a th:href="@{/admin}" th:classappend="${tab == 'overview'} ? 'active'">Overview</a>
+        <a th:href="@{/admin(tab='clients')}" th:classappend="${tab == 'clients'} ? 'active'" th:text="'Clients (' + ${clientCount} + ')'">Clients</a>
+        <a th:href="@{/admin(tab='lawyers')}" th:classappend="${tab == 'lawyers'} ? 'active'" th:text="'Lawyers (' + ${lawyerCount} + ')'">Lawyers</a>
+        <a th:href="@{/admin(tab='issues')}" th:classappend="${tab == 'issues'} ? 'active'" th:text="'Issues (' + ${issueCount} + ')'">Issues</a>
+        <a th:href="@{/admin(tab='requests')}" th:classappend="${tab == 'requests'} ? 'active'" th:text="'Requests (' + ${requestCount} + ')'">Requests</a>
+        <a th:href="@{/admin(tab='profile')}" th:classappend="${tab == 'profile'} ? 'active'">Profile &amp; Password</a>
+    </nav>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <!-- ===== Overview ===== -->
+    <th:block th:if="${tab == 'overview'}">
+        <div class="stats">
+            <div class="stat"><b th:text="${clientCount}">0</b>Clients</div>
+            <div class="stat"><b th:text="${lawyerCount}">0</b>Lawyers</div>
+            <div class="stat"><b th:text="${availableCount}">0</b>Lawyers available</div>
+            <div class="stat"><b th:text="${issueCount}">0</b>Legal issues</div>
+            <div class="stat"><b th:text="${pendingCount}">0</b>Pending requests</div>
+            <div class="stat"><b th:text="${acceptedCount}">0</b>Accepted</div>
+            <div class="stat"><b th:text="${declinedCount}">0</b>Declined</div>
+            <div class="stat"><b th:text="${articleCount}">0</b>Constitution articles</div>
+        </div>
+        <section class="card">
+            <h2>Latest consultation requests</h2>
+            <p class="muted" th:if="${recentRequests.isEmpty()}">No requests yet.</p>
+            <table class="list" th:unless="${recentRequests.isEmpty()}">
+                <tr><th>Request ID</th><th>Client</th><th>Lawyer</th><th>Status</th><th>Sent</th></tr>
+                <tr th:each="r : ${recentRequests}">
+                    <td th:text="${r.requestId}">REQ-1001</td>
+                    <td th:text="${r.client.name}">Client</td>
+                    <td th:text="${r.lawyer.name}">Lawyer</td>
+                    <td><span class="tag" th:classappend="'st-' + ${r.status.name()}" th:text="${r.status.displayName}">Pending</span></td>
+                    <td th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                </tr>
+            </table>
+        </section>
+    </th:block>
+
+    <!-- ===== Clients ===== -->
+    <section class="card" style="overflow-x: auto" th:if="${tab == 'clients'}">
+        <p class="muted" th:if="${clients.isEmpty()}">No clients have registered yet.</p>
+        <table class="list" th:unless="${clients.isEmpty()}">
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Mobile</th><th>City</th><th>Registered</th><th>Set new password</th><th></th></tr>
+            <tr th:each="c : ${clients}">
+                <td th:text="${c.userId}">C-1001</td>
+                <td th:text="${c.name}">Name</td>
+                <td th:text="${c.email}">email</td>
+                <td th:text="${c.phone}">0300</td>
+                <td th:text="${c.city}">Lahore</td>
+                <td th:text="${c.registeredAt != null} ? ${#temporals.format(c.registeredAt, 'dd MMM yyyy')} : ''">01 Jan 2026</td>
+                <td>
+                    <form method="post" th:action="@{/admin/users/{id}/password(id=${c.userId})}" class="inline">
+                        <input type="hidden" name="back" value="clients">
+                        <input type="text" name="password" placeholder="new password" size="12" required>
+                        <button class="btn small grey">Set</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" th:action="@{/admin/users/{id}/delete(id=${c.userId})}" class="inline"
+                          onsubmit="return confirm('Delete this client with all their issues and requests?')">
+                        <input type="hidden" name="back" value="clients">
+                        <button class="btn small red">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===== Lawyers ===== -->
+    <section class="card" style="overflow-x: auto" th:if="${tab == 'lawyers'}">
+        <p class="muted" th:if="${lawyers.isEmpty()}">No lawyers have registered yet.</p>
+        <table class="list" th:unless="${lawyers.isEmpty()}">
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Mobile</th><th>Bar Council ID</th><th>Area of law</th><th>City</th><th>Cases</th><th>Status</th><th>Set new password</th><th></th></tr>
+            <tr th:each="l : ${lawyers}">
+                <td th:text="${l.userId}">L-1001</td>
+                <td th:text="${l.name}">Name</td>
+                <td th:text="${l.email}">email</td>
+                <td th:text="${l.phone}">0300</td>
+                <td th:text="${l.barCouncilId}">BAR</td>
+                <td th:text="${l.specialization.displayName}">Criminal Law</td>
+                <td th:text="${l.city}">Lahore</td>
+                <td th:text="${caseStats[l.userId] != null} ? ${caseStats[l.userId].summary} : ''">3 cases, 2 won</td>
+                <td><span class="tag" th:classappend="${l.available} ? 'st-ACCEPTED' : 'st-DECLINED'"
+                          th:text="${l.available} ? 'Available' : 'Not available'">Available</span></td>
+                <td>
+                    <form method="post" th:action="@{/admin/users/{id}/password(id=${l.userId})}" class="inline">
+                        <input type="hidden" name="back" value="lawyers">
+                        <input type="text" name="password" placeholder="new password" size="12" required>
+                        <button class="btn small grey">Set</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" th:action="@{/admin/users/{id}/delete(id=${l.userId})}" class="inline"
+                          onsubmit="return confirm('Delete this lawyer with all their consultation requests?')">
+                        <input type="hidden" name="back" value="lawyers">
+                        <button class="btn small red">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===== Issues ===== -->
+    <section class="card" style="overflow-x: auto" th:if="${tab == 'issues'}">
+        <p class="muted" th:if="${issues.isEmpty()}">No legal issues have been submitted yet.</p>
+        <table class="list" th:unless="${issues.isEmpty()}">
+            <tr><th>Issue ID</th><th>Client</th><th>Title</th><th>Matched articles</th><th>Status</th><th>Submitted</th></tr>
+            <tr th:each="i : ${issues}">
+                <td th:text="${i.issueId}">ISS-1001</td>
+                <td th:text="${i.client.name}">Client</td>
+                <td th:text="${i.title}">Title</td>
+                <td th:text="${#strings.listJoin(i.matchedArticleNumbers, ', ')}">Article 10</td>
+                <td><span class="tag" th:classappend="'st-' + ${i.status.name()}" th:text="${i.status.displayName}">Open</span></td>
+                <td th:text="${#temporals.format(i.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===== Requests ===== -->
+    <section class="card" style="overflow-x: auto" th:if="${tab == 'requests'}">
+        <p class="muted" th:if="${requests.isEmpty()}">No consultation requests yet.</p>
+        <table class="list" th:unless="${requests.isEmpty()}">
+            <tr><th>Request ID</th><th>Client</th><th>Lawyer</th><th>Linked issue</th><th>Status</th><th>Sent</th><th>Answered</th></tr>
+            <tr th:each="r : ${requests}">
+                <td th:text="${r.requestId}">REQ-1001</td>
+                <td th:text="${r.client.name}">Client</td>
+                <td th:text="${r.lawyer.name}">Lawyer</td>
+                <td th:text="${r.issueId != null} ? ${r.issueId} : 'General'">General</td>
+                <td><span class="tag" th:classappend="'st-' + ${r.status.name()}" th:text="${r.status.displayName}">Pending</span></td>
+                <td th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                <td th:text="${r.respondedAt != null} ? ${#temporals.format(r.respondedAt, 'dd MMM yyyy')} : '-'">-</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- ===== My Profile (contact details and change password) ===== -->
+    <th:block th:if="${tab == 'profile'}"><div th:replace="~{fragments :: profile('/admin')}"></div></th:block>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

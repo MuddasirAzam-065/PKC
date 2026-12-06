@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Consult the Right Lawyer')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="landing">
+
+    <!-- ===== Hero ===== -->
+    <section class="lp-hero">
+        <div class="wrap lp-hero-grid">
+            <div>
+                <div th:replace="~{fragments :: messages}"></div>
+                <p class="lp-eyebrow">Lawyer consultation &middot; Pakistan</p>
+                <h1>Every legal problem deserves <em>the right lawyer.</em></h1>
+                <p class="lp-lead">Compare lawyers by area of law, city and real case record, then
+                    send your problem straight to the one you trust.</p>
+                <a class="lp-link" th:href="@{/constitution}">Explore the Constitution &rarr;</a>
+            </div>
+
+            <!-- picture of the product: a sample lawyer profile (fictional, not a link) -->
+            <div class="lp-visual" aria-hidden="true">
+                <div class="mock">
+                    <div class="mock-head">
+                        <span class="mock-avatar">AK</span>
+                        <div><b>Adv. Ayesha Karim</b><small>Family Law &middot; Lahore</small></div>
+                        <span class="mock-badge">Available</span>
+                    </div>
+                    <div class="mock-label"><span>Case record</span><span>18 cases &middot; 13 won</span></div>
+                    <div class="mock-bar"><i class="w" style="width:72%"></i><i class="s" style="width:17%"></i></div>
+                    <ul class="mock-cases">
+                        <li><span class="mres won">Won</span>Custody of minor &middot; Family Court &middot; 2025</li>
+                        <li><span class="mres set">Settled</span>Maintenance claim &middot; 2024</li>
+                    </ul>
+                    <div class="mock-req"><span>Consultation request</span><span class="mock-status">&#10003; Accepted</span></div>
+                </div>
+                <div class="mock-chip">&#9878; Article 10A &middot; Right to fair trial</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== What it does ===== -->
+    <section class="lp-section">
+        <div class="wrap lp-split">
+            <div>
+                <p class="lp-kicker">What it does</p>
+                <h2 class="lp-title">One place for clients and lawyers.</h2>
+                <p class="lp-sub">Clients find help. Lawyers build their practice with a public case record.</p>
+            </div>
+            <ol class="lp-numbered">
+                <li><b>Find lawyers</b>By area of law and city.</li>
+                <li><b>See case records</b>Past cases, courts and results.</li>
+                <li><b>Request a consultation</b>Your problem goes straight to the lawyer.</li>
+                <li><b>Know your rights</b>The Constitution articles that fit your problem.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section class="lp-section lp-alt">
+        <div class="wrap">
+            <p class="lp-kicker center">How it works</p>
+            <h2 class="lp-title center">From problem to lawyer in three steps.</h2>
+            <ol class="lp-timeline">
+                <li><b>Choose</b>Pick a lawyer by area, city and record.</li>
+                <li><b>Request</b>Describe your problem in a few lines.</li>
+                <li><b>Consult</b>The lawyer accepts and contacts you.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ===== Closing quote from the Constitution ===== -->
+    <section class="lp-quote">
+        <div class="wrap">
+            <blockquote>Every person is entitled to a fair trial and due process.</blockquote>
+            <p class="lp-cite">Article 10A, Constitution of Pakistan &middot;
+                <a th:href="@{/constitution(article='Article 10A')}">Read the article</a></p>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

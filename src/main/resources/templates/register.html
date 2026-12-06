@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Register')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="auth">
+    <h1 th:text="'Register as a ' + ${role.displayName.toLowerCase()}">Register as a client</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+    <section class="card">
+        <form method="post" th:action="@{/register}" th:object="${form}">
+            <input type="hidden" name="role" th:value="${role.name().toLowerCase()}">
+            <label>Full name <input type="text" th:field="*{name}" maxlength="60" required></label>
+            <label>Email <input type="email" th:field="*{email}" required></label>
+            <label>Mobile phone <input type="text" th:field="*{phone}" placeholder="03001234567" required></label>
+            <label>City <input type="text" th:field="*{city}" list="city-list" required></label>
+            <datalist id="city-list"><option th:each="c : ${cities}" th:value="${c}"></option></datalist>
+            <th:block th:if="${role.name() == 'LAWYER'}">
+                <label>Bar Council ID <input type="text" th:field="*{barCouncilId}" required></label>
+                <label>Specialization
+                    <select th:field="*{specialization}" required>
+                        <option value="">Choose...</option>
+                        <option th:each="s : ${specializations}" th:value="${s.name()}" th:text="${s.displayName}">Criminal Law</option>
+                    </select>
+                </label>
+                <label>Experience (years) <input type="number" th:field="*{experience}" min="0" max="70" required></label>
+            </th:block>
+            <label>Password <input type="password" th:field="*{password}" autocomplete="new-password" required></label>
+            <label>Confirm password <input type="password" th:field="*{confirm}" autocomplete="new-password" required></label>
+            <p class="muted">Password needs 6 or more characters with at least one letter and one number.</p>
+            <button class="btn">Register</button>
+        </form>
+        <p>Already registered? <a th:href="@{/login(role=${role.name().toLowerCase()})}">Log in</a></p>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

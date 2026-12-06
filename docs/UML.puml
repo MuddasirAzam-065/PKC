@@ -1,0 +1,370 @@
+@startuml PakConstituentConnect
+' UML class diagram of Pak Constituent Connect (Spring Boot + Thymeleaf + H2 / Spring Data JPA)
+' Render with the PlantUML extension (VS Code / IntelliJ) or at https://www.plantuml.com/plantuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "Models.java" {
+  abstract class User <<Entity>> {
+    - userId : String
+    - name : String
+    - email : String
+    - password : String
+    - phone : String
+    - role : Role
+    - registeredAt : LocalDateTime
+    + getUserId() : String
+    + getName() : String
+    + getEmail() : String
+    + getPhone() : String
+    + setPhone(phone : String) : void
+    + getRole() : Role
+    + verifyPassword(input : String) : boolean
+    + changePassword(current : String, newPassword : String) : boolean
+    + resetPassword(newPassword : String) : void
+    + {abstract} getCity() : String
+    + {abstract} setCity(city : String) : void
+    + {abstract} getDashboardTitle() : String
+    + getProfileDetails() : Map<String, String>
+  }
+
+  class Client <<Entity>> {
+    - city : String
+    - submittedIssues : List<LegalIssue>
+    + getCity() : String
+    + setCity(city : String) : void
+    + addIssue(issue : LegalIssue) : void
+    + getSubmittedIssues() : List<LegalIssue>
+    + countIssuesWithStatus(status : IssueStatus) : int
+    + getDashboardTitle() : String
+  }
+
+  class Admin <<Entity>> {
+    - city : String
+    + getCity() : String
+    + setCity(city : String) : void
+    + getDashboardTitle() : String
+  }
+
+  class Lawyer <<Entity>> {
+    - barCouncilId : String
+    - specialization : Specialization
+    - experienceYears : int
+    - city : String
+    - available : boolean
+    + getBarCouncilId() : String
+    + getSpecialization() : Specialization
+    + getExperienceYears() : int
+    + getCity() : String
+    + isAvailable() : boolean
+    + setAvailable(available : boolean) : void
+    + getDashboardTitle() : String
+    + getProfileDetails() : Map<String, String>
+  }
+
+  class CaseRecord <<Entity>> {
+    - caseId : String
+    - lawyer : Lawyer
+    - title : String
+    - caseType : Specialization
+    - caseNumber : String
+    - courtName : String
+    - city : String
+    - yearDecided : int
+    - side : CaseSide
+    - result : CaseResult
+    - description : String
+    - addedAt : LocalDateTime
+    ~ setDetails(...) : void
+    + getResult() : CaseResult
+  }
+
+  class CaseStats {
+    - total : int
+    - won : int
+    - lost : int
+    - settled : int
+    - other : int
+    ~ add(result : CaseResult) : void
+    + getWinPercent() : int
+    + getSummary() : String
+  }
+
+  enum CaseResult { WON
+    LOST
+    SETTLED
+    DISMISSED
+    WITHDRAWN
+    OTHER }
+  enum CaseSide { PETITIONER
+    RESPONDENT
+    COMPLAINANT
+    ACCUSED
+    OTHER }
+
+  class LegalIssue <<Entity>> {
+    - issueId : String
+    - client : Client
+    - title : String
+    - description : String
+    - matchedArticleNumbers : List<String>
+    - suggestedNextSteps : List<String>
+    - status : IssueStatus
+    - createdAt : LocalDateTime
+    + getIssueId() : String
+    + getClientId() : String
+    + getTitle() : String
+    + getDescription() : String
+    + getMatchedArticleNumbers() : List<String>
+    + setMatchedArticleNumbers(numbers : List<String>) : void
+    + getSuggestedNextSteps() : List<String>
+    + setSuggestedNextSteps(steps : List<String>) : void
+    + getStatus() : IssueStatus
+    + setStatus(status : IssueStatus) : void
+  }
+
+  class ConsultationRequest <<Entity>> {
+    - requestId : String
+    - client : Client
+    - lawyer : Lawyer
+    - issue : LegalIssue
+    - message : String
+    - status : RequestStatus
+    - lawyerResponse : String
+    - createdAt : LocalDateTime
+    - respondedAt : LocalDateTime
+    + getRequestId() : String
+    + getClientId() : String
+    + getLawyerId() : String
+    + getIssueId() : String
+    + getMessage() : String
+    + getStatus() : RequestStatus
+    + setStatus(statusName : String) : void
+    + respond(decision : RequestStatus, response : String) : void
+  }
+
+  class ConstitutionArticle {
+    - articleNumber : String
+    - title : String
+    - part : String
+    - category : Specialization
+    - summary : String
+    - keywords : List<String>
+    - nextSteps : List<String>
+    - officialText : String
+    + getArticleNumber() : String
+    + getTitle() : String
+    + getSummary() : String
+    + getKeywords() : List<String>
+    + getNextSteps() : List<String>
+    + getCategory() : Specialization
+    + calculateMatchScore(tokens : List<String>) : int
+  }
+
+  class MatchResult {
+    - article : ConstitutionArticle
+    - score : int
+    + getArticle() : ConstitutionArticle
+    + getScore() : int
+    + getStrengthLabel() : String
+  }
+
+  enum Role { CLIENT
+    LAWYER
+    ADMIN }
+  enum Specialization { CONSTITUTIONAL
+    CRIMINAL
+    CIVIL
+    FAMILY
+    PROPERTY
+    LABOUR
+    HUMAN_RIGHTS
+    SERVICE
+    CORPORATE
+    TAX }
+  enum IssueStatus { OPEN
+    REFERRED
+    CLOSED }
+  enum RequestStatus { PENDING
+    ACCEPTED
+    DECLINED }
+}
+
+package "Repositories.java" {
+  interface UserRepository <<JpaRepository<User, String>>> {
+    + findByEmailIgnoreCase(email : String) : Optional<User>
+    + existsByEmailIgnoreCase(email : String) : boolean
+    + findAllLawyers() : List<Lawyer>
+    + existsLawyerWithBarCouncilId(id : String) : boolean
+    + countClients() : long
+  }
+  interface LegalIssueRepository <<JpaRepository<LegalIssue, String>>> {
+    + findByClientOrderByCreatedAtDesc(client : Client) : List<LegalIssue>
+  }
+  interface ConsultationRequestRepository <<JpaRepository<ConsultationRequest, String>>> {
+    + findByClientOrderByCreatedAtDesc(client : Client) : List<ConsultationRequest>
+    + findByLawyerOrderByCreatedAtDesc(lawyer : Lawyer) : List<ConsultationRequest>
+    + findByLawyerAndStatusOrderByCreatedAtDesc(lawyer : Lawyer, status : RequestStatus) : List<ConsultationRequest>
+    + countByLawyerAndStatus(lawyer : Lawyer, status : RequestStatus) : long
+  }
+}
+
+package "Services.java" {
+  class DataManager <<Service>> {
+    - users : UserRepository
+    - issues : LegalIssueRepository
+    - requests : ConsultationRequestRepository
+    - dataDir : Path
+    + loadConstitutionArticles() : List<ConstitutionArticle>
+    + registerClient(...) : Client
+    + registerLawyer(...) : Lawyer
+    + authenticateUser(email : String, password : String, role : Role) : User
+    + getAllLawyers() : List<Lawyer>
+    + searchLawyers(spec : Specialization, city : String, availableOnly : boolean) : List<Lawyer>
+    + saveIssue(client : Client, title : String, description : String, ...) : LegalIssue
+    + getIssuesByClient(client : Client) : List<LegalIssue>
+    + closeIssue(client : Client, issueId : String) : void
+    + saveRequest(client : Client, lawyerId : String, issueId : String, message : String) : ConsultationRequest
+    + getRequestsForLawyer(lawyer : Lawyer, status : RequestStatus) : List<ConsultationRequest>
+    + updateRequestStatus(lawyer : Lawyer, requestId : String, decision : String, response : String) : ConsultationRequest
+    + setLawyerAvailability(lawyer : Lawyer, available : boolean) : void
+    + changePassword(user : User, current : String, newPassword : String, confirm : String) : void
+    + findAccountForReset(role : Role, name : String, phone : String) : User
+    + resetPassword(userId : String, newPassword : String, confirm : String) : User
+    + getAllClients() : List<Client>
+    + getAllIssues() : List<LegalIssue>
+    + getAllRequests() : List<ConsultationRequest>
+    + deleteUser(userId : String) : User
+    + createAdminIfMissing() : void
+    + saveCase(lawyer : Lawyer, caseId : String, ...) : CaseRecord
+    + deleteCase(lawyer : Lawyer, caseId : String) : void
+    + getCasesForLawyer(lawyer : Lawyer) : List<CaseRecord>
+    + getCaseStats(lawyer : Lawyer) : CaseStats
+    + getCaseStatsByLawyer() : Map<String, CaseStats>
+  }
+  class ConstitutionMatcher {
+    - articles : List<ConstitutionArticle>
+    + matchIssue(issueText : String) : List<ConstitutionArticle>
+    + matchWithScores(issueText : String) : List<MatchResult>
+    + getNextStepsForArticles(matched : List<ConstitutionArticle>) : List<String>
+    + getNextSteps(matched : List<ConstitutionArticle>, issueText : String) : List<String>
+    + getRelevantSpecializations(matched : List<ConstitutionArticle>) : Set<Specialization>
+    + isGeneralQuestion(text : String) : boolean
+    + search(query : String) : List<ConstitutionArticle>
+  }
+  class CsvFile <<utility>> {
+    + {static} readArticles(reader : BufferedReader) : List<ConstitutionArticle>
+  }
+  class TextUtils <<utility>> {
+    + {static} tokenize(text : String) : List<String>
+  }
+  class Validator <<utility>> {
+    + {static} requireEmail(value : String) : String
+    + {static} requirePhone(value : String) : String
+    + {static} parseExperienceYears(text : String) : int
+  }
+  class PasswordUtil <<utility>> {
+    + {static} hashForStorage(password : String) : String
+    + {static} matchesStored(password : String, stored : String) : boolean
+  }
+}
+
+package "Controllers.java" {
+  abstract class BaseController {
+    # dataManager : DataManager
+    # matcher : ConstitutionMatcher
+    + currentUser(session : HttpSession) : User
+    # check(text : String) : CheckResult
+  }
+  class HomeController <<Controller>> {
+    + index(model : Model) : String
+    + constitution(q : String, article : String, model : Model) : String
+    + quickCheck(text : String, model : Model) : String
+  }
+  class AuthController <<Controller>> {
+    + loginForm(...) : String
+    + login(...) : String
+    + registerForm(...) : String
+    + register(...) : String
+    + forgotForm(...) : String
+    + forgotVerify(...) : String
+    + forgotReset(...) : String
+    + logout(...) : String
+  }
+  class ClientController <<Controller>> {
+    + dashboard(...) : String
+    + submitIssue(...) : String
+    + closeIssue(...) : String
+    + sendRequest(...) : String
+  }
+  class LawyerController <<Controller>> {
+    + dashboard(...) : String
+    + respond(...) : String
+    + toggleAvailability(...) : String
+  }
+  class AdminController <<Controller>> {
+    + dashboard(...) : String
+    + resetUserPassword(...) : String
+    + deleteUser(...) : String
+    + changePassword(...) : String
+  }
+  class GlobalExceptionHandler <<ControllerAdvice>> {
+    + userError(e : Exception) : ModelAndView
+    + notFound(e : NotFoundException) : ModelAndView
+    + anyError(e : Exception) : ModelAndView
+  }
+}
+
+package "Exceptions.java" {
+  class InvalidInputException
+  class DuplicateUserException
+  class AuthenticationException
+  class NotFoundException
+  class DataFileException
+}
+
+class MainApp <<SpringBootApplication>> {
+  + {static} main(args : String[]) : void
+  ~ constitutionMatcher(dm : DataManager) : ConstitutionMatcher
+}
+
+' inheritance
+User <|-- Client
+User <|-- Lawyer
+User <|-- Admin
+Lawyer "1" -- "0..*" CaseRecord : has completed >
+CaseRecord --> CaseResult
+CaseRecord --> CaseSide
+CaseStats ..> CaseRecord : counts
+BaseController <|-- HomeController
+BaseController <|-- AuthController
+BaseController <|-- ClientController
+BaseController <|-- LawyerController
+BaseController <|-- AdminController
+
+' associations with multiplicities
+Client "1" -- "0..*" LegalIssue : submits >
+Client "1" -- "0..*" ConsultationRequest : sends >
+Lawyer "1" -- "0..*" ConsultationRequest : receives >
+ConsultationRequest "0..*" -- "0..1" LegalIssue : about >
+LegalIssue "0..*" ..> "0..*" ConstitutionArticle : matched articles (by number)
+MatchResult "0..*" --> "1" ConstitutionArticle
+User --> Role
+Lawyer --> Specialization
+ConstitutionArticle --> Specialization
+LegalIssue --> IssueStatus
+ConsultationRequest --> RequestStatus
+
+' dependencies
+DataManager --> UserRepository
+DataManager --> LegalIssueRepository
+DataManager --> ConsultationRequestRepository
+DataManager ..> CsvFile : reads constitution_articles.csv
+ConstitutionMatcher "1" o-- "0..*" ConstitutionArticle
+ConstitutionMatcher ..> TextUtils
+BaseController --> DataManager
+BaseController --> ConstitutionMatcher
+MainApp ..> DataManager
+MainApp ..> ConstitutionMatcher
+@enduml

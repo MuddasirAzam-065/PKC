@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Lawyer Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div class="pagehead">
+        <div>
+            <h1 th:text="${lawyer.dashboardTitle}">Lawyer Dashboard</h1>
+            <p th:text="'Lawyer ID ' + ${lawyer.userId} + '  |  ' + ${lawyer.specialization.displayName} + '  |  '
+                       + ${lawyer.city} + '  |  ' + ${pending} + ' pending request(s)  |  ' + ${caseStats.summary}">Lawyer ID L-1001</p>
+        </div>
+        <form method="post" th:action="@{/lawyer/availability}">
+            <span th:text="${lawyer.available} ? 'Status: Available for new clients' : 'Status: Not available'">Status</span>
+            <button class="btn" th:classappend="${lawyer.available} ? 'red' : ''"
+                    th:text="${lawyer.available} ? 'Mark as not available' : 'Mark as available'">Toggle</button>
+        </form>
+    </div>
+
+    <nav class="tabs">
+        <a th:href="@{/lawyer(tab='requests')}" th:classappend="${tab == 'requests'} ? 'active'">Consultation Requests</a>
+        <a th:href="@{/lawyer(tab='cases')}" th:classappend="${tab == 'cases'} ? 'active'" th:text="'My Cases (' + ${caseStats.total} + ')'">My Cases</a>
+        <a th:href="@{/lawyer(tab='profile')}" th:classappend="${tab == 'profile'} ? 'active'">Profile &amp; Password</a>
+    </nav>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <th:block th:if="${tab == 'requests'}">
+        <p>
+            <a class="btn small" th:classappend="${show == 'PENDING'} ? '' : 'light'" th:href="@{/lawyer(show='PENDING')}"
+               th:text="'Pending (' + ${pending} + ')'">Pending</a>
+            <a class="btn small" th:classappend="${show == 'ACCEPTED'} ? '' : 'light'" th:href="@{/lawyer(show='ACCEPTED')}"
+               th:text="'Accepted (' + ${accepted} + ')'">Accepted</a>
+            <a class="btn small" th:classappend="${show == 'DECLINED'} ? '' : 'light'" th:href="@{/lawyer(show='DECLINED')}"
+               th:text="'Declined (' + ${declined} + ')'">Declined</a>
+            <a class="btn small" th:classappend="${show == 'ALL'} ? '' : 'light'" th:href="@{/lawyer(show='ALL')}">All requests</a>
+        </p>
+        <section class="card">
+            <p class="muted" th:if="${requests.isEmpty()}">No requests here. New consultation requests from clients will appear here.</p>
+            <table class="list" th:unless="${requests.isEmpty()}">
+                <tr><th>Request ID</th><th>Client</th><th>City</th><th>Linked Issue</th><th>Status</th><th>Received</th></tr>
+                <tr th:each="r : ${requests}" th:classappend="${selectedRequest != null and selectedRequest.requestId == r.requestId} ? 'selected'">
+                    <td><a th:href="@{/lawyer(show=${show},sel=${r.requestId})}" th:text="${r.requestId}">REQ-1001</a></td>
+                    <td><a th:href="@{/lawyer(show=${show},sel=${r.requestId})}" th:text="${r.client.name}">Client</a></td>
+                    <td th:text="${r.client.city}">Lahore</td>
+                    <td th:text="${r.issueId != null} ? ${r.issueId} : 'General'">General</td>
+                    <td><span class="tag" th:classappend="'st-' + ${r.status.name()}" th:text="${r.status.displayName}">Pending</span></td>
+                    <td th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                </tr>
+            </table>
+        </section>
+
+        <div class="grid2" th:if="${selectedRequest != null}" th:with="r=${selectedRequest}">
+            <section class="card">
+                <h2 th:text="${r.requestId} + ' from ' + ${r.client.name}">REQ-1001</h2>
+                <p class="muted"><span class="tag" th:classappend="'st-' + ${r.status.name()}" th:text="${r.status.displayName}">Pending</span>
+                    Received <span th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy, hh:mm a')}"></span></p>
+                <h2>Message</h2>
+                <p style="white-space: pre-line" th:text="${r.message}">Message</p>
+                <th:block th:if="${r.issue != null}">
+                    <h2>Linked issue</h2>
+                    <p><b th:text="${r.issue.title}">Title</b></p>
+                    <p th:text="${r.issue.description}">Description</p>
+                    <p class="muted" th:unless="${r.issue.matchedArticleNumbers.isEmpty()}"
+                       th:text="'Matched articles: ' + ${#strings.listJoin(r.issue.matchedArticleNumbers, ', ')}"></p>
+                </th:block>
+                <h2>Client contact details</h2>
+                <table class="details" th:if="${r.status.name() == 'ACCEPTED'}">
+                    <tr><td>Phone</td><td><b th:text="${r.client.phone}">0300</b></td></tr>
+                    <tr><td>Email</td><td><b th:text="${r.client.email}">email</b></td></tr>
+                </table>
+                <p class="muted" th:unless="${r.status.name() == 'ACCEPTED'}">Shown after you accept the request.</p>
+            </section>
+            <section class="card">
+                <h2>Respond</h2>
+                <form th:if="${r.status.name() == 'PENDING'}" method="post" th:action="@{/lawyer/requests/{id}(id=${r.requestId})}">
+                    <input type="hidden" name="show" th:value="${show}">
+                    <label>Message to the client (optional)<textarea name="response" rows="6"></textarea></label>
+                    <button class="btn" name="decision" value="ACCEPTED" onclick="return confirm('Accept this request?')">Accept</button>
+                    <button class="btn red" name="decision" value="DECLINED" onclick="return confirm('Decline this request?')">Decline</button>
+                </form>
+                <th:block th:unless="${r.status.name() == 'PENDING'}">
+                    <p th:text="'You ' + ${r.status.displayName.toLowerCase()} + ' this request on '
+                                + ${#temporals.format(r.respondedAt, 'dd MMM yyyy, hh:mm a')} + '.'">You accepted</p>
+                    <p style="white-space: pre-line" th:text="${#strings.isEmpty(r.lawyerResponse)} ? '(no message)' : ${r.lawyerResponse}"></p>
+                </th:block>
+            </section>
+        </div>
+    </th:block>
+
+    <!-- ===== My Cases: the case record clients see ===== -->
+    <th:block th:if="${tab == 'cases'}">
+        <div th:replace="~{fragments :: casestats(${caseStats})}"></div>
+
+        <section class="card">
+            <h2 th:text="${#strings.isEmpty(caseForm['caseId'])} ? 'Add a completed case' : 'Edit case ' + ${caseForm['caseId']}">Add a completed case</h2>
+            <p class="muted">Cases you add here are shown to clients on your profile. Do not write clients' names or private details.</p>
+            <form method="post" th:action="@{/lawyer/cases}">
+                <input type="hidden" name="caseId" th:value="${caseForm['caseId']}">
+                <label>Case title <input type="text" name="title" th:value="${caseForm['title']}" maxlength="100" required
+                                         placeholder="e.g. Bail after arrest in a theft case"></label>
+                <div class="row">
+                    <label>Type of case
+                        <select name="caseType" required>
+                            <option th:each="s : ${specializations}" th:value="${s.name()}" th:text="${s.displayName}"
+                                    th:selected="${s.name() == caseForm['caseType']}">Criminal Law</option>
+                        </select>
+                    </label>
+                    <label>Case number (optional) <input type="text" name="caseNumber" th:value="${caseForm['caseNumber']}" maxlength="40"
+                                                         placeholder="e.g. W.P. 1234/2023"></label>
+                </div>
+                <div class="row">
+                    <label>Court <input type="text" name="courtName" th:value="${caseForm['courtName']}" maxlength="100" required
+                                        placeholder="e.g. Lahore High Court"></label>
+                    <label>City <input type="text" name="city" th:value="${caseForm['city']}" maxlength="40" required></label>
+                    <label>Year decided <input type="number" name="year" th:value="${caseForm['year']}" min="1950" required></label>
+                </div>
+                <div class="row">
+                    <label>Side you represented
+                        <select name="side" required>
+                            <option value="">Choose...</option>
+                            <option th:each="x : ${sides}" th:value="${x.name()}" th:text="${x.displayName}"
+                                    th:selected="${x.name() == caseForm['side']}">Petitioner</option>
+                        </select>
+                    </label>
+                    <label>Result
+                        <select name="result" required>
+                            <option value="">Choose...</option>
+                            <option th:each="x : ${results}" th:value="${x.name()}" th:text="${x.displayName}"
+                                    th:selected="${x.name() == caseForm['result']}">Won</option>
+                        </select>
+                    </label>
+                </div>
+                <label>What was the case and how was it decided?
+                    <textarea name="description" rows="4" maxlength="2000" required th:text="${caseForm['description']}"></textarea></label>
+                <button class="btn" th:text="${#strings.isEmpty(caseForm['caseId'])} ? 'Add Case' : 'Save Changes'">Add Case</button>
+                <a class="btn light" th:unless="${#strings.isEmpty(caseForm['caseId'])}" th:href="@{/lawyer(tab='cases')}">Cancel</a>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>My case record</h2>
+            <p class="muted" th:if="${cases.isEmpty()}">You have not added any cases yet.</p>
+            <div th:replace="~{fragments :: caselist(${cases}, true)}"></div>
+        </section>
+    </th:block>
+
+    <th:block th:if="${tab == 'profile'}"><div th:replace="~{fragments :: profile('/lawyer')}"></div></th:block>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

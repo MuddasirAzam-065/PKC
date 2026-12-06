@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Error | Pak Constituent Connect</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar"><div class="bar"><a class="brand" th:href="@{/}"><span class="logo">&#9878;</span> Pak Constituent Connect</a></div></header>
+<main class="auth">
+    <section class="card">
+        <h1 th:text="${title != null} ? ${title} : (${status == 404} ? 'Page not found' : 'Something went wrong')">Something went wrong</h1>
+        <p th:text="${title != null} ? ${message} : (${status == 404} ? 'There is no page at this address.' : 'The app could not finish this request. Please go back and try again.')">Message</p>
+        <a class="btn" th:href="@{/}">Go to the front page</a>
+    </section>
+</main>
+</body>
+</html>
