@@ -52,6 +52,15 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- builds the stand-alone app file (PakConstituentConnect.exe on Windows):
+                 ./mvnw -Pnative -DskipTests native:compile  (needs GraalVM) -->
+            <plugin>
+                <groupId>org.graalvm.buildtools</groupId>
+                <artifactId>native-maven-plugin</artifactId>
+                <configuration>
+                    <imageName>PakConstituentConnect</imageName>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

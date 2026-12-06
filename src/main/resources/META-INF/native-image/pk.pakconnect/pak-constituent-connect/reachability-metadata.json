@@ -1,0 +1,561 @@
+{
+  "reflection": [
+    {
+      "type": "pk.pakconnect.Admin",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.AdminController",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.AuthController",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.AuthenticationException",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.BaseController",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.CaseRecord",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.CaseRecordRepository",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.CaseResult",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.CaseSide",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.CaseStats",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.CheckResult",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.Client",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.ClientController",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.ConstitutionArticle",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.ConstitutionMatcher",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.ConsultationRequest",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.ConsultationRequestRepository",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.CsvFile",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.DataFileException",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.DataManager",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.DemoCases",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.DuplicateUserException",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.GlobalExceptionHandler",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.HomeController",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.InvalidInputException",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.IssueStatus",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.Lawyer",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.LawyerController",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.LegalIssue",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.LegalIssueRepository",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.MainApp",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.MatchResult",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.NotFoundException",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.PasswordUtil",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.ProfileActions",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.RegisterForm",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.RequestStatus",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.Role",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.Specialization",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.TextUtils",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.User",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.UserRepository",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "pk.pakconnect.Validator",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true,
+      "allPublicFields": true,
+      "allPublicMethods": true,
+      "allPublicConstructors": true
+    },
+    {
+      "type": "java.lang.Object",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.String",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Enum",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Integer",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Long",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.lang.Boolean",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collection",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.List",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Set",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Map",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.AbstractCollection",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.AbstractList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ArrayList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.HashMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedHashMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.TreeMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.HashSet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.LinkedHashSet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableCollection",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableRandomAccessList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$EmptyList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$EmptyMap",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Collections$SingletonList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableCollection",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$ListN",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$List12",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$MapN",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$Map1",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.util.Arrays$ArrayList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.time.LocalDateTime",
+      "allPublicMethods": true
+    },
+    {
+      "type": "java.time.LocalDate",
+      "allPublicMethods": true
+    },
+    {
+      "type": "org.hibernate.collection.spi.PersistentBag",
+      "allPublicMethods": true
+    },
+    {
+      "type": "org.hibernate.collection.spi.PersistentList",
+      "allPublicMethods": true
+    },
+    {
+      "type": "org.hibernate.collection.spi.PersistentSet",
+      "allPublicMethods": true
+    },
+    {
+      "type": "org.hibernate.collection.spi.AbstractPersistentCollection",
+      "allPublicMethods": true
+    }
+  ],
+  "resources": [
+    {
+      "glob": "constitution_articles.csv"
+    },
+    {
+      "glob": "application.properties"
+    },
+    {
+      "glob": "templates/*.html"
+    },
+    {
+      "glob": "static/css/*.css"
+    }
+  ]
+}

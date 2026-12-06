@@ -11,8 +11,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import java.awt.Desktop;
-import java.net.URI;
 import java.util.List;
 
 /**
@@ -37,9 +35,7 @@ public class MainApp {
     private String adminPassword;
 
     public static void main(String[] args) {
-        SpringApplication app = new SpringApplication(MainApp.class);
-        app.setHeadless(false); // needed to open the browser
-        app.run(args);
+        SpringApplication.run(MainApp.class, args);
     }
 
     /** The matcher gets the articles that DataManager read from the file. */
@@ -86,10 +82,14 @@ public class MainApp {
         if (!openBrowser) {
             return;
         }
+        // the system's own command opens the default browser (Windows, macOS or Linux)
+        String os = System.getProperty("os.name", "").toLowerCase();
+        List<String> command = os.contains("win") ? List.of("rundll32", "url.dll,FileProtocolHandler", url)
+                : os.contains("mac") ? List.of("open", url)
+                : List.of("xdg-open", url);
         try {
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop.getDesktop().browse(new URI(url));
-            }
+            new ProcessBuilder(command).redirectErrorStream(true)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
         } catch (Exception e) {
             // not a problem: the user can open the address by hand
             LOG.info("Could not open the browser automatically. Open {} yourself.", url);
