@@ -1,0 +1,31 @@
+<!-- Launch4j settings for the Windows app. Paths are relative to this file.
+     Makes dist/PakConstituentConnect/PakConstituentConnect.exe from target/pak-constituent-connect.jar.
+     The app runs with the Java runtime in app-files/jre and keeps its data in app-files/data. -->
+<launch4jConfig>
+  <dontWrapJar>false</dontWrapJar>
+  <headerType>console</headerType>
+  <jar>../../target/pak-constituent-connect.jar</jar>
+  <outfile>../../dist/PakConstituentConnect/PakConstituentConnect.exe</outfile>
+  <errTitle>Pak Constituent Connect</errTitle>
+  <chdir>app-files</chdir>
+  <priority>normal</priority>
+  <stayAlive>false</stayAlive>
+  <restartOnCrash>false</restartOnCrash>
+  <jre>
+    <path>app-files/jre</path>
+    <requiresJdk>false</requiresJdk>
+    <requires64Bit>true</requires64Bit>
+    <minVersion>17</minVersion>
+  </jre>
+  <versionInfo>
+    <fileVersion>1.0.0.0</fileVersion>
+    <txtFileVersion>1.0</txtFileVersion>
+    <fileDescription>Pak Constituent Connect</fileDescription>
+    <copyright>Pak Constituent Connect</copyright>
+    <productVersion>1.0.0.0</productVersion>
+    <txtProductVersion>1.0</txtProductVersion>
+    <productName>Pak Constituent Connect</productName>
+    <internalName>PakConstituentConnect</internalName>
+    <originalFilename>PakConstituentConnect.exe</originalFilename>
+  </versionInfo>
+</launch4jConfig>

@@ -1,0 +1,10 @@
+Pak Constituent Connect
+
+1. Double-click PakConstituentConnect.exe
+   If Windows says "Windows protected your PC", click "More info" then "Run anyway".
+2. A black window opens and the website opens in your browser at http://localhost:8080
+3. To stop the app, close the black window.
+
+Do not move, rename or delete the "app-files" folder: the app needs it.
+All your data is saved in app-files\data. Copy that folder to back up your data.
+No Java or anything else needs to be installed.
